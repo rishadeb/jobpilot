@@ -1,43 +1,85 @@
-# Memory — Feature 11 Filter Sort Pagination
+# Memory — Feature 13 Company Research Agent
 
-Last updated: 2026-06-18 21:31 SAST
+Last updated: 2026-06-18 23:02 SAST
 
 ## What was built
 
-- Completed Feature 11 on `/find-jobs` with URL-driven real InsForge filtering, sorting, text search, exact total counts, and 20-row pagination.
-- Updated `app/find-jobs/page.tsx` to parse `q`, `match`, `sort`, and `page` search params, query user-scoped jobs server-side, apply high/low match filtering with `MATCH_THRESHOLD`, sort by score/newest/oldest, and redirect out-of-range pages to the canonical valid page.
-- Reworked `components/find-jobs/JobList.tsx`, `JobFilters.tsx`, `JobsTable.tsx`, and `JobsPagination.tsx` so filters update query params, pagination uses query-preserving links, and empty/load-error states render inside the table frame.
-- Updated `context/ui-registry.md` and `context/progress-tracker.md` for Feature 11.
+Feature 13 is implemented.
+
+Created the company research backend:
+
+- `lib/browserbase.ts`
+- `lib/stagehand.ts`
+- `agent/research.ts`
+- `app/api/agent/research/route.ts`
+
+Added the client-side job details research trigger:
+
+- `components/job-details/ResearchCompanyButton.tsx`
+- Updated `components/job-details/CompanyResearch.tsx`
+- Updated `app/find-jobs/[id]/page.tsx`
+
+Added shared research API/dossier types to `types/jobs.ts`.
+
+Declared Feature 13 dependencies in `package.json` and `package-lock.json`:
+
+- `@browserbasehq/sdk`
+- `@browserbasehq/stagehand`
+- `zod`
+
+Updated `context/progress-tracker.md` to mark Feature 13 complete and `context/ui-registry.md` with the research button pattern.
 
 ## Decisions made
 
-- The Find Jobs list state is canonical in the URL via `q`, `match`, `sort`, and `page`; client state is only used for the debounced search input.
-- Job list data remains server-rendered and user-scoped through InsForge. Client components never fetch job rows directly.
-- High match means `match_score >= MATCH_THRESHOLD`; low match means below that threshold.
-- Default list sort is match score descending, with `found_at` descending as a tie-breaker.
+- Company research is Gemini-only. No direct `openai` dependency was added.
+- Final dossier synthesis uses `gemini-2.5-flash-lite` through the existing `@google/generative-ai` package.
+- Stagehand is configured with `google/gemini-2.5-flash-lite`, `GEMINI_KEY`, and `disableAPI: true` so extraction uses the configured Gemini path rather than a hosted Stagehand/OpenAI path.
+- Browserbase + Stagehand research is best effort. Browser failures, empty homepage content, and skipped sub-pages are logged but do not stop fallback synthesis.
+- Company research does not create an `agent_run`; `agent_logs` rows use `run_id: null` and `job_id` for this workflow.
+- A saved fallback dossier still fires `company_researched`.
 
 ## Problems solved
 
-- Removed the Feature 09 mock client-side filtering/sorting/slicing behavior.
-- Fixed the old mock-only 80% high/low match cutoff by using the shared `MATCH_THRESHOLD` value.
-- Avoided React 19 lint issues by remounting the filter input from URL state instead of synchronously syncing prop state in an effect.
-- Production build initially failed because sandboxed network blocked Google Fonts; rerunning `npm run build` with approved network access passed.
+- Confirmed installed Stagehand 3.5 supports Gemini/provider-model configuration via its `model` option and AI SDK provider support.
+- Avoided adding a direct OpenAI dependency despite Stagehand having transitive OpenAI internals.
+- Fixed a TypeScript narrowing issue in sub-page URL selection by using an explicit loop instead of a predicate over nullable URLs.
+- The in-app browser plugin still reports `Browser is not available: iab`, so visual browser verification remains unavailable through that surface.
+- The production build still needs approved network access for `next/font/google` to fetch Inter; rerunning with approved network access passes.
 
 ## Current state
 
-- Features 01 through 11 are complete; Feature 12 Job Details Page — Full UI is next.
-- Feature 11 passes ESLint, strict TypeScript, `git diff --check`, production build, and an unauthenticated local route smoke check.
-- The local smoke check confirmed `/find-jobs?match=high&sort=score&page=1` redirects unauthenticated users to `/login`.
-- In-app browser automation is unavailable in this session because the `iab` browser surface is missing, so authenticated visual interaction verification for Feature 11 filters remains unverified.
-- Live Gemini scoring now works with the configured key.
-- The worktree intentionally contains uncommitted feature work. Do not revert unrelated existing changes.
+Checks passed:
+
+- `npx tsc --noEmit`
+- `npm run lint`
+- `git diff --check`
+- `npm run build` with approved network access
+- API smoke checks on local dev server:
+  - invalid research body returns `400`
+  - unauthenticated valid research request returns `401`
+  - unauthenticated `/find-jobs/[id]` route returns `307` to `/login`
+- `npm ls openai --depth=0` shows no direct app dependency.
+
+Current modified/untracked work includes Feature 12 and Feature 13 files:
+
+- `app/find-jobs/[id]/page.tsx`
+- `components/job-details/`
+- `agent/research.ts`
+- `app/api/agent/research/`
+- `lib/browserbase.ts`
+- `lib/stagehand.ts`
+- `types/jobs.ts`
+- `package.json`
+- `package-lock.json`
+- `context/progress-tracker.md`
+- `context/ui-registry.md`
+- `memory.md`
 
 ## Next session starts with
 
-Run `/architect` for Feature 12 and build the job details page using real job data from InsForge: job header, info cards, match reasoning, matched/missing skills, job description, company research empty state, and external apply/view-post actions.
+Start Feature 14: Dashboard Page — Full UI. Read the required context files first, then build the dashboard UI with mock data using the existing authenticated app layout and design registry patterns.
 
 ## Open questions
 
-- Authenticated visual verification for Feature 11 filters and pagination still needs a working browser surface or manual test in the existing local dev server.
-- Authenticated resume extraction/generation and token-level two-user RLS isolation remain unverified.
-- `npm install` previously reported two moderate dependency vulnerabilities; no audit fix was applied.
+- Authenticated company research end-to-end verification still needs a signed-in browser session with a saved complete profile and saved job.
+- In-app Browser visual verification still depends on the `iab` browser surface becoming available.

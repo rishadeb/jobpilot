@@ -49,3 +49,25 @@ export type DiscoverJobsInput = FindJobsRequest & {
   userId: string;
   profile: ProfileValues;
 };
+
+export type CompanyResearchDossier = {
+  companyOverview: string;
+  culture: string[];
+  gapsToAddress: string[];
+  interviewPrep: string[];
+  smartQuestions: string[];
+  sources: string[];
+  techStack: string[];
+  whyThisRole: string;
+  yourEdge: string[];
+};
+
+export type ResearchCompanyRequest = {
+  jobId: string;
+};
+
+export type ResearchCompanyResult = {
+  success: boolean;
+  data?: CompanyResearchDossier;
+  error?: string;
+};

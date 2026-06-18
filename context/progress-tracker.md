@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 4 — Job Details Page
-**Last completed:** 11 Filter + Sort + Pagination
-**Next:** 12 Job Details Page — Full UI
+**Last completed:** 13 Company Research Agent
+**Next:** 14 Dashboard Page — Full UI
 
 ---
 
@@ -36,8 +36,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 4 — Job Details Page
 
-- [ ] 12 Job Details Page — Full UI
-- [ ] 13 Company Research Agent
+- [x] 12 Job Details Page — Full UI
+- [x] 13 Company Research Agent
 
 ### Phase 5 — Dashboard
 
@@ -74,6 +74,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - Find Jobs list queries are server-rendered, user-scoped InsForge reads with exact count and `.range()` pagination. Client components never fetch job rows directly.
 - High/low match filtering uses `MATCH_THRESHOLD` from `lib/utils.ts`; the old mock-only 80% cutoff was removed.
 - Filter changes reset pagination to page 1, while pagination renders query-preserving links.
+- Feature 13 uses Gemini only for research synthesis and Stagehand extraction. GPT-4o/OpenAI is intentionally not a direct dependency for company research.
+- Company research is best effort: Browserbase + Stagehand gathers employer-site context when possible, then Gemini 2.5 Flash-Lite always synthesizes from the saved job, saved profile, and any browser research that was collected.
+- Company research does not create an `agent_run`; research failures and skipped pages are logged to `agent_logs` with `run_id` null and `job_id` populated.
 
 ---
 
@@ -117,3 +120,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 11 passed ESLint, strict TypeScript, `git diff --check`, and a production build. The first build attempt was blocked by sandboxed Google Fonts access; rerunning `npm run build` with approved network access passed.
 - Feature 11 unauthenticated route smoke check passed against the local dev server: `/find-jobs?match=high&sort=score&page=1` returns `307` to `/login`.
 - The in-app browser plugin was unavailable (`iab` missing), so visual interaction verification of the authenticated filters remains unverified.
+- Feature 12 replaces the placeholder `/find-jobs/[id]` route with a real user-scoped job details page matching `context/designs/job-details.png`: back link, job header, metric cards, AI reasoning, skill badges, description, company research empty/dossier state, and external job/apply actions.
+- Feature 12 uses Next.js 16 promise-based dynamic `params`, redirects unauthenticated users to `/login`, and returns 404 for missing or non-owned jobs.
+- Feature 12 passed `git diff --check`, strict TypeScript, ESLint, and production build. The first build was blocked by sandboxed Google Fonts access; rerunning with approved network access passed.
+- Feature 12 unauthenticated route smoke check passed against the existing local dev server: `/find-jobs/test-job-id` returns `307` to `/login`.
+- Feature 12 review fix: job descriptions are no longer presented as complete when they are provider previews. The detail page renders saved structured sections without clamping; when the provider text is an Adzuna preview ending in an ellipsis, the page preserves the ellipsis, labels it as a provider preview, and shows a continuation action to the original full job post.
+- Feature 13 adds the authenticated `POST /api/agent/research` route, Browserbase and Stagehand helpers, Gemini dossier synthesis, user-scoped `jobs.company_research` persistence, `company_researched` PostHog capture, and client-side research button feedback on the job details page.
+- Feature 13 declares `@browserbasehq/sdk`, `@browserbasehq/stagehand`, and direct `zod` dependencies. The installed Stagehand 3.5 API supports Gemini through provider/model configuration, so the implementation uses `google/gemini-2.5-flash-lite` with `disableAPI: true`.

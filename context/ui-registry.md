@@ -337,3 +337,22 @@ Last updated: 2026-06-18
 | Accent usage     | Active page `bg-accent-muted text-accent`; score fills use semantic success/info/warning tokens |
 
 **Pattern notes:** Desktop job results use a dense five-column table with 6px score bars. The table keeps a 1040px minimum width and scrolls inside its card on narrow screens, preventing page-level overflow while preserving column readability. Feature 11 pagination uses `Link` elements for active query-string navigation while disabled previous/next controls render as quiet bordered spans. Empty states render as one full-width table row with `text-text-muted text-sm font-medium`, preserving the table frame instead of replacing it with a separate card.
+
+### Job Details Page
+
+Files: `app/find-jobs/[id]/page.tsx`, `components/job-details/JobInfo.tsx`, `components/job-details/MatchScore.tsx`, `components/job-details/JobDescription.tsx`, `components/job-details/CompanyResearch.tsx`, `components/job-details/ResearchCompanyButton.tsx`, `components/job-details/JobActions.tsx`
+Last updated: 2026-06-18
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | Page `bg-background`, cards `bg-surface`, icon cells `bg-surface-secondary` / semantic light tokens |
+| Border           | Cards and secondary actions `border border-border`, research body divider `border-t border-border` |
+| Border radius    | Cards `rounded-xl`, buttons `rounded-md`, badges `rounded-full` |
+| Text — primary   | Titles `text-text-primary font-semibold`, body `text-text-primary text-base font-medium` |
+| Text — secondary | Labels `text-text-secondary text-xs font-semibold uppercase tracking-wide`, empty copy `text-text-muted` |
+| Spacing          | Page `max-w-[820px] gap-6`, cards `p-6 sm:p-7`, metric row `gap-4`, description sections `space-y-6` |
+| Hover state      | Links/buttons `hover:text-accent`, `hover:border-accent`, `hover:bg-surface-secondary`, primary actions `hover:bg-accent-dark` |
+| Shadow           | Cards and action buttons `shadow-sm` |
+| Accent usage     | Primary actions `bg-accent`, match and missing skill badges use semantic/accent token fills |
+
+**Pattern notes:** Job details uses one narrow centered working column rather than the wide table frame. Header, metric cards, reasoning, skills, description, research, and apply action are separate top-level cards/sections with no nested card surfaces. Job description text is never line-clamped; when Adzuna only provides a truncated provider preview, the preview keeps its saved ellipsis and a bordered continuation callout links to the original full job post. Research defaults to a bordered empty state with the action in the card header; if a dossier exists, it renders all documented fields as plain section dividers, tags, and bullet lists inside the same card. The research action is a compact client button using the existing accent primary button classes, disabled opacity/cursor state, and token-colored inline status/error copy.
