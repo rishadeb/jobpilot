@@ -1,49 +1,43 @@
-# Memory — Feature 10 Adzuna Job Discovery
+# Memory — Feature 11 Filter Sort Pagination
 
-Last updated: 2026-06-10 23:45 SAST
+Last updated: 2026-06-18 21:27 SAST
 
 ## What was built
 
-- Completed Feature 10 with authenticated `POST /api/agent/find`, a typed Adzuna client, Gemini job matcher, and resilient discovery orchestration.
-- Added `agent/adzuna.ts`, `agent/matcher.ts`, `lib/adzuna.ts`, `lib/utils.ts`, `types/jobs.ts`, and `app/api/agent/find/route.ts`.
-- Wired `components/find-jobs/SearchControls.tsx` to submit real searches with validation, loading, success, and error states while leaving the mock jobs table in place for Feature 11.
-- Added run creation/finalization, user-scoped duplicate prevention, two-at-a-time scoring, per-listing failure logs, job persistence, and `job_search_started` / `job_found` PostHog capture.
-- Updated the architecture, build plan, code standards, library guidance, UI registry, project overview, and progress tracker.
+- Completed Feature 11 on `/find-jobs` with URL-driven real InsForge filtering, sorting, text search, exact total counts, and 20-row pagination.
+- Updated `app/find-jobs/page.tsx` to parse `q`, `match`, `sort`, and `page` search params, query user-scoped jobs server-side, apply high/low match filtering with `MATCH_THRESHOLD`, sort by score/newest/oldest, and redirect out-of-range pages to the canonical valid page.
+- Reworked `components/find-jobs/JobList.tsx`, `JobFilters.tsx`, `JobsTable.tsx`, and `JobsPagination.tsx` so filters update query params, pagination uses query-preserving links, and empty/load-error states render inside the table frame.
+- Updated `context/ui-registry.md` and `context/progress-tracker.md` for Feature 11.
 
 ## Decisions made
 
-- Job matching uses the existing `@google/generative-ai` dependency with `gemini-2.5-flash-lite` and `GEMINI_KEY`; GPT-4o remains reserved for the later company-research feature.
-- Country routing supports only `us`, `gb`, `ca`, and `au`. Explicit location signals select a market; ambiguous or empty locations such as `Remote` default to `us`.
-- Discovery requires `profiles.is_complete = true` and uses only persisted profile data.
-- Runs are best effort: individual scoring or insert failures do not stop remaining listings. A legitimate zero-result or all-duplicate run completes successfully; a run with processable jobs but zero saves fails.
-- Duplicate prevention is application-level by user and Adzuna `source_url`; no schema migration was added.
-- `MATCH_THRESHOLD` remains the single shared constant in `lib/utils.ts` at 70.
+- The Find Jobs list state is canonical in the URL via `q`, `match`, `sort`, and `page`; client state is only used for the debounced search input.
+- Job list data remains server-rendered and user-scoped through InsForge. Client components never fetch job rows directly.
+- High match means `match_score >= MATCH_THRESHOLD`; low match means below that threshold.
+- Default list sort is match score descending, with `found_at` descending as a tie-breaker.
 
 ## Problems solved
 
-- Adzuna response data is narrowed from `unknown` before use, and search requests always include `category=it-jobs`, request 10 results, and omit `where` when empty.
-- Gemini structured output is constrained with the installed SDK response schema and validated again before persistence.
-- Agent log writes are best effort so a logging failure cannot abort job processing.
-- Repeated source URLs within the same Adzuna response are deduplicated as well as previously saved jobs.
-- Profile database failures now return a backend error instead of being misreported as profile incompleteness.
+- Removed the Feature 09 mock client-side filtering/sorting/slicing behavior.
+- Fixed the old mock-only 80% high/low match cutoff by using the shared `MATCH_THRESHOLD` value.
+- Avoided React 19 lint issues by remounting the filter input from URL state instead of synchronously syncing prop state in an effect.
+- Production build initially failed because sandboxed network blocked Google Fonts; rerunning `npm run build` with approved network access passed.
 
 ## Current state
 
-- Features 01 through 10 are complete; Feature 11 Filter + Sort + Pagination is next.
-- Feature 10 passes ESLint, strict TypeScript, `git diff --check`, production build, helper behavior checks, and unauthenticated/invalid-request API checks.
-- A live Adzuna request succeeds with the configured credentials and returns an `it-jobs` listing in the expected shape.
-- Live Gemini scoring is blocked because Google rejects the configured `GEMINI_KEY` as invalid. Replace it before authenticated end-to-end discovery can succeed.
-- Connected browser automation was unavailable, so Feature 10 loading/success/error visual interaction states remain unverified.
-- The jobs table, filters, and pagination still use Feature 09 mock data by design.
-- The worktree intentionally contains uncommitted Features 05 through 10. Do not revert unrelated existing changes.
+- Features 01 through 11 are complete; Feature 12 Job Details Page — Full UI is next.
+- Feature 11 passes ESLint, strict TypeScript, `git diff --check`, production build, and an unauthenticated local route smoke check.
+- The local smoke check confirmed `/find-jobs?match=high&sort=score&page=1` redirects unauthenticated users to `/login`.
+- In-app browser automation is unavailable in this session because the `iab` browser surface is missing, so authenticated visual interaction verification for Feature 11 filters remains unverified.
+- Live Gemini scoring now works with the configured key.
+- The worktree intentionally contains uncommitted feature work. Do not revert unrelated existing changes.
 
 ## Next session starts with
 
-Replace or verify `GEMINI_KEY`, then run one authenticated search with a complete saved profile to confirm Gemini scoring, InsForge job/run/log persistence, duplicate handling, and PostHog events. After that, run `/architect` for Feature 11 and replace the mock jobs list with user-scoped InsForge filtering, sorting, text search, and 20-row pagination.
+Run `/architect` for Feature 12 and build the job details page using real job data from InsForge: job header, info cards, match reasoning, matched/missing skills, job description, company research empty state, and external apply/view-post actions.
 
 ## Open questions
 
-- Obtain a valid Gemini API key and complete authenticated end-to-end Feature 10 verification.
-- Decide whether Feature 11 should refresh the server-rendered job list immediately after a successful client search or navigate/reload to a canonical query-string state.
+- Authenticated visual verification for Feature 11 filters and pagination still needs a working browser surface or manual test in the existing local dev server.
 - Authenticated resume extraction/generation and token-level two-user RLS isolation remain unverified.
 - `npm install` previously reported two moderate dependency vulnerabilities; no audit fix was applied.

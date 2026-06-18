@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 3 — Find Jobs Page
-**Last completed:** 10 Adzuna Job Discovery
-**Next:** 11 Filter + Sort + Pagination
+**Phase:** Phase 4 — Job Details Page
+**Last completed:** 11 Filter + Sort + Pagination
+**Next:** 12 Job Details Page — Full UI
 
 ---
 
@@ -32,7 +32,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 09 Find Jobs Page — Full UI
 - [x] 10 Adzuna Job Discovery
-- [ ] 11 Filter + Sort + Pagination
+- [x] 11 Filter + Sort + Pagination
 
 ### Phase 4 — Job Details Page
 
@@ -70,6 +70,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - Adzuna country routing supports `us`, `gb`, `ca`, and `au`; explicit location signals select a market and ambiguous values such as `Remote` default to `us`.
 - Search runs are best effort: up to two new listings are scored concurrently, duplicate source URLs are skipped, individual failures are logged, and counts reflect rows actually saved.
 - Job discovery requires a complete saved profile. Unsaved profile edits never affect matching.
+- Feature 11 uses URL query params as the canonical Find Jobs list state: `q`, `match`, `sort`, and `page`.
+- Find Jobs list queries are server-rendered, user-scoped InsForge reads with exact count and `.range()` pagination. Client components never fetch job rows directly.
+- High/low match filtering uses `MATCH_THRESHOLD` from `lib/utils.ts`; the old mock-only 80% cutoff was removed.
+- Filter changes reset pagination to page 1, while pagination renders query-preserving links.
 
 ---
 
@@ -107,5 +111,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 10 adds the authenticated `/api/agent/find` route, typed Adzuna client, Gemini matcher, resilient agent-run orchestration, duplicate prevention, PostHog events, and live search feedback in `SearchControls`.
 - Feature 10 passed ESLint, strict TypeScript, `git diff --check`, the Next.js production build, and unauthenticated/invalid-request API checks.
 - A live Adzuna request succeeded with the configured credentials and returned an `it-jobs` listing in the expected shape.
-- Live Gemini scoring is currently blocked because Google rejects the configured `GEMINI_KEY` as invalid. Replace the key before authenticated end-to-end discovery can succeed.
+- Live Gemini scoring now works with the configured key.
 - Browser automation was unavailable in this session, so Feature 10's loading/success/error visual states were not exercised in a connected browser. The production build and route-level runtime checks passed.
+- Feature 11 replaces the mock client-side list behavior with real InsForge filtering, sorting, text search, and 20-row pagination on `/find-jobs`.
+- Feature 11 passed ESLint, strict TypeScript, `git diff --check`, and a production build. The first build attempt was blocked by sandboxed Google Fonts access; rerunning `npm run build` with approved network access passed.
+- Feature 11 unauthenticated route smoke check passed against the local dev server: `/find-jobs?match=high&sort=score&page=1` returns `307` to `/login`.
+- The in-app browser plugin was unavailable (`iab` missing), so visual interaction verification of the authenticated filters remains unverified.

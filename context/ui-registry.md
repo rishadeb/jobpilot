@@ -303,7 +303,7 @@ Last updated: 2026-06-10
 ### Jobs Filter Bar
 
 File: `components/find-jobs/JobFilters.tsx`
-Last updated: 2026-06-10
+Last updated: 2026-06-18
 
 | Property         | Class |
 | ---------------- | ----- |
@@ -317,12 +317,12 @@ Last updated: 2026-06-10
 | Shadow           | Container and selects `shadow-sm` |
 | Accent usage     | Focus `border-accent ring-accent` |
 
-**Pattern notes:** Filter bars remain one quiet horizontal surface on desktop and split into stacked search plus a two-control grid on smaller screens.
+**Pattern notes:** Filter bars remain one quiet horizontal surface on desktop and split into stacked search plus a two-control grid on smaller screens. Feature 11 makes the controls URL-driven: text search debounces into the `q` query param, selects reset pagination to page 1, and pending navigation uses only `opacity-75` on the existing surface without changing colors or layout.
 
 ### Jobs Table
 
 Files: `components/find-jobs/JobsTable.tsx`, `components/find-jobs/JobsPagination.tsx`
-Last updated: 2026-06-10
+Last updated: 2026-06-18
 
 | Property         | Class |
 | ---------------- | ----- |
@@ -336,4 +336,4 @@ Last updated: 2026-06-10
 | Shadow           | Container and pagination controls `shadow-sm` |
 | Accent usage     | Active page `bg-accent-muted text-accent`; score fills use semantic success/info/warning tokens |
 
-**Pattern notes:** Desktop job results use a dense five-column table with 6px score bars. The table keeps a 1040px minimum width and scrolls inside its card on narrow screens, preventing page-level overflow while preserving column readability.
+**Pattern notes:** Desktop job results use a dense five-column table with 6px score bars. The table keeps a 1040px minimum width and scrolls inside its card on narrow screens, preventing page-level overflow while preserving column readability. Feature 11 pagination uses `Link` elements for active query-string navigation while disabled previous/next controls render as quiet bordered spans. Empty states render as one full-width table row with `text-text-muted text-sm font-medium`, preserving the table frame instead of replacing it with a separate card.

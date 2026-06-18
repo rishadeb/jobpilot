@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import type { JobFiltersState } from "@/components/find-jobs/JobList";
 import { JobsPagination } from "@/components/find-jobs/JobsPagination";
 
 export type JobRow = {
@@ -16,6 +17,8 @@ type JobsTableProps = {
   total: number;
   page: number;
   pageSize: number;
+  filters: JobFiltersState;
+  emptyMessage: string;
 };
 
 function CompanyIcon(): React.ReactElement {
@@ -67,6 +70,8 @@ export function JobsTable({
   total,
   page,
   pageSize,
+  filters,
+  emptyMessage,
 }: JobsTableProps): React.ReactElement {
   return (
     <section
@@ -95,47 +100,63 @@ export function JobsTable({
             </tr>
           </thead>
           <tbody>
-            {jobs.map((job) => (
-              <tr
-                key={job.id}
-                className="border-b border-border transition-colors last:border-b-0 hover:bg-surface-secondary"
-              >
-                <td className="px-7 py-5">
-                  <Link
-                    href={`/find-jobs/${job.id}`}
-                    prefetch={false}
-                    className="flex items-center gap-4"
-                  >
-                    <CompanyIcon />
-                    <span className="text-base font-semibold text-text-primary">
-                      {job.company}
-                    </span>
-                  </Link>
-                </td>
-                <td className="px-7 py-5">
-                  <Link
-                    href={`/find-jobs/${job.id}`}
-                    prefetch={false}
-                    className="text-base font-medium text-text-dark transition-colors hover:text-accent"
-                  >
-                    {job.role}
-                  </Link>
-                </td>
-                <td className="px-7 py-5">
-                  <MatchScore score={job.matchScore} />
-                </td>
-                <td className="whitespace-nowrap px-7 py-5 text-base text-text-dark">
-                  {job.salary}
-                </td>
-                <td className="whitespace-nowrap px-7 py-5 text-right text-base text-text-secondary">
-                  {job.dateFound}
+            {jobs.length > 0 ? (
+              jobs.map((job) => (
+                <tr
+                  key={job.id}
+                  className="border-b border-border transition-colors last:border-b-0 hover:bg-surface-secondary"
+                >
+                  <td className="px-7 py-5">
+                    <Link
+                      href={`/find-jobs/${job.id}`}
+                      prefetch={false}
+                      className="flex items-center gap-4"
+                    >
+                      <CompanyIcon />
+                      <span className="text-base font-semibold text-text-primary">
+                        {job.company}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="px-7 py-5">
+                    <Link
+                      href={`/find-jobs/${job.id}`}
+                      prefetch={false}
+                      className="text-base font-medium text-text-dark transition-colors hover:text-accent"
+                    >
+                      {job.role}
+                    </Link>
+                  </td>
+                  <td className="px-7 py-5">
+                    <MatchScore score={job.matchScore} />
+                  </td>
+                  <td className="whitespace-nowrap px-7 py-5 text-base text-text-dark">
+                    {job.salary}
+                  </td>
+                  <td className="whitespace-nowrap px-7 py-5 text-right text-base text-text-secondary">
+                    {job.dateFound}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="px-7 py-12 text-center text-sm font-medium text-text-muted"
+                >
+                  {emptyMessage}
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
-      <JobsPagination total={total} page={page} pageSize={pageSize} />
+      <JobsPagination
+        total={total}
+        page={page}
+        pageSize={pageSize}
+        filters={filters}
+      />
     </section>
   );
 }
