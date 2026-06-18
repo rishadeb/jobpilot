@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 4 — Job Details Page
-**Last completed:** 13 Company Research Agent
-**Next:** 14 Dashboard Page — Full UI
+**Phase:** Phase 5 — Dashboard
+**Last completed:** 16 Recent Activity — Real Data
+**Next:** 17 Analytics Charts — PostHog Data
 
 ---
 
@@ -41,9 +41,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 5 — Dashboard
 
-- [ ] 14 Dashboard Page — Full UI
-- [ ] 15 Stats Bar — Real Data
-- [ ] 16 Recent Activity — Real Data
+- [x] 14 Dashboard Page — Full UI
+- [x] 15 Stats Bar — Real Data
+- [x] 16 Recent Activity — Real Data
 - [ ] 17 Analytics Charts — PostHog Data
 
 ---
@@ -77,6 +77,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 13 uses Gemini only for research synthesis and Stagehand extraction. GPT-4o/OpenAI is intentionally not a direct dependency for company research.
 - Company research is best effort: Browserbase + Stagehand gathers employer-site context when possible, then Gemini 2.5 Flash-Lite always synthesizes from the saved job, saved profile, and any browser research that was collected.
 - Company research does not create an `agent_run`; research failures and skipped pages are logged to `agent_logs` with `run_id` null and `job_id` populated.
+- Feature 14 follows `context/designs/dashboard.png` as the visual source of truth and uses mock data only. The fourth stat card is "Jobs This Week" to match the reference and Feature 15 real-data plan.
+- Dashboard charts in Feature 14 are dependency-free SVG mock visuals; Recharts/PostHog wiring is deferred to Feature 17.
+- Feature 15 keeps dashboard stats server-rendered on `/dashboard`. The page authenticates with InsForge, queries only the current user's `jobs`, and derives total jobs, average match score, researched companies, and jobs found in the last 7 days before passing display values into `StatsBar`.
+- Feature 16 keeps recent activity server-rendered on `/dashboard`. Completed `agent_runs` become "Found X jobs for [role]" entries, researched jobs become "Researched [company]" entries, and company research timestamps use the existing success `agent_logs.created_at` when present with `jobs.found_at` as a fallback because `jobs` has no dedicated `researched_at` column.
 
 ---
 
@@ -127,3 +131,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 12 review fix: job descriptions are no longer presented as complete when they are provider previews. The detail page renders saved structured sections without clamping; when the provider text is an Adzuna preview ending in an ellipsis, the page preserves the ellipsis, labels it as a provider preview, and shows a continuation action to the original full job post.
 - Feature 13 adds the authenticated `POST /api/agent/research` route, Browserbase and Stagehand helpers, Gemini dossier synthesis, user-scoped `jobs.company_research` persistence, `company_researched` PostHog capture, and client-side research button feedback on the job details page.
 - Feature 13 declares `@browserbasehq/sdk`, `@browserbasehq/stagehand`, and direct `zod` dependencies. The installed Stagehand 3.5 API supports Gemini through provider/model configuration, so the implementation uses `google/gemini-2.5-flash-lite` with `disableAPI: true`.
+- Feature 14 replaces the placeholder dashboard with the full mock dashboard UI: stat cards, recent activity timeline, company research activity chart, jobs found line chart, and match score distribution chart.
+- Feature 14 passed strict TypeScript, ESLint, and production build. The first build was blocked by sandboxed Google Fonts access; rerunning with approved network access passed.
+- Feature 14 visual verification was completed manually by the user against `context/designs/dashboard.png`.
+- Feature 15 replaces mock stat values with real user-scoped InsForge data. Recent activity and analytics charts remain mocked until Features 16 and 17.
+- Feature 15 passed strict TypeScript, ESLint, `git diff --check`, production build with approved network access, and an unauthenticated `/dashboard` route smoke check returning `307` to `/login`.
+- Feature 16 replaces mock recent activity entries with real user-scoped InsForge data. Analytics charts remain mocked until Feature 17.
+- Feature 16 passed strict TypeScript, ESLint, `git diff --check`, production build, and manual verification by the user.

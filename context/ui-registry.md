@@ -356,3 +356,60 @@ Last updated: 2026-06-18
 | Accent usage     | Primary actions `bg-accent`, match and missing skill badges use semantic/accent token fills |
 
 **Pattern notes:** Job details uses one narrow centered working column rather than the wide table frame. Header, metric cards, reasoning, skills, description, research, and apply action are separate top-level cards/sections with no nested card surfaces. Job description text is never line-clamped; when Adzuna only provides a truncated provider preview, the preview keeps its saved ellipsis and a bordered continuation callout links to the original full job post. Research defaults to a bordered empty state with the action in the card header; if a dossier exists, it renders all documented fields as plain section dividers, tags, and bullet lists inside the same card. The research action is a compact client button using the existing accent primary button classes, disabled opacity/cursor state, and token-colored inline status/error copy.
+
+### Dashboard Stat Cards
+
+File: `components/dashboard/StatsBar.tsx`
+Last updated: 2026-06-18
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` |
+| Border           | `border border-border` |
+| Border radius    | `rounded-xl`, trend badge `rounded-sm` |
+| Text — primary   | Value `text-text-primary text-3xl font-semibold`, label `text-text-secondary text-sm font-semibold` |
+| Text — secondary | Subtitle `text-text-muted text-sm` |
+| Spacing          | Card `p-6`, content `mt-2`, trend row `mt-3 gap-3` |
+| Hover state      | none |
+| Shadow           | `shadow-sm` |
+| Accent usage     | Trend badge supports `bg-success-lightest text-success-darker` when a future stat includes a trend |
+
+**Pattern notes:** Dashboard KPIs use fixed white operational cards with the number as the dominant element and short muted subtitles for metric scope. Feature 15 keeps the visual pattern unchanged while `StatsBar` receives real server-derived values from `/dashboard`: total jobs, average match score, researched companies, and jobs found in the last 7 days. The stat bar uses four cards on wide screens, two at tablet width, and one on mobile.
+
+### Dashboard Activity Timeline
+
+File: `components/dashboard/RecentActivity.tsx`
+Last updated: 2026-06-18
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` |
+| Border           | Card `border border-border`, header `border-b border-border`, connector `bg-border` |
+| Border radius    | Card `rounded-xl`, dots `rounded-full` |
+| Text — primary   | Title `text-text-primary text-lg font-semibold`, item `text-text-primary text-base font-semibold` |
+| Text — secondary | Timestamp and empty state `text-text-muted text-sm` |
+| Spacing          | Header `px-6 py-6`, list `px-6 py-7`, rows `gap-5 pb-7` |
+| Hover state      | none |
+| Shadow           | `shadow-sm` |
+| Accent usage     | Activity dots use `bg-info` for job searches and `bg-success` for company research with `border-accent-muted` rings |
+
+**Pattern notes:** Dashboard activity is a timeline inside one card, not a table. Each row keeps the event text and timestamp close together, while the colored dot provides the only type differentiation. Feature 16 keeps the timeline visual pattern unchanged while `RecentActivity` receives real server-derived entries from `/dashboard`. Empty state uses one muted line inside the same card body.
+
+### Dashboard Analytics Charts
+
+File: `components/dashboard/AnalyticsCharts.tsx`
+Last updated: 2026-06-18
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | Chart cards `bg-surface` |
+| Border           | Cards `border border-border`, grid lines `stroke-border` |
+| Border radius    | Cards `rounded-xl`, bars `rx=5` |
+| Text — primary   | Titles `text-text-primary text-lg font-semibold` |
+| Text — secondary | Axis labels `text-text-muted text-xs` |
+| Spacing          | Cards `p-6 sm:p-7`, chart offset `mt-8` / `mt-10`, layout `gap-6` |
+| Hover state      | none |
+| Shadow           | `shadow-sm` |
+| Accent usage     | Company bars `fill-info`, jobs line `stroke-accent`, match bars `fill-success` |
+
+**Pattern notes:** Feature 14 charts are dependency-free mock SVGs that match the dashboard reference and preserve the later PostHog wiring surface. The desktop analytics layout uses a six-column grid: recent activity and company research split the first row evenly, while jobs over time spans two thirds and match distribution spans one third.

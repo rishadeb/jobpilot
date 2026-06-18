@@ -1,50 +1,35 @@
-# Memory — Feature 13 Company Research Agent
+# Memory — Feature 16 Recent Activity Real Data
 
-Last updated: 2026-06-18 23:25 SAST
+Last updated: 2026-06-18 23:50 SAST
 
 ## What was built
 
-Feature 13 is implemented.
+Feature 16 is implemented.
 
-Created the company research backend:
+Updated `app/dashboard/page.tsx` so `/dashboard` now builds a real recent activity feed for the current user from InsForge DB data:
 
-- `lib/browserbase.ts`
-- `lib/stagehand.ts`
-- `agent/research.ts`
-- `app/api/agent/research/route.ts`
+- Completed `agent_runs` become `Found X jobs for [jobTitle]` entries.
+- Jobs with `company_research` become `Researched [company]` entries.
+- Entries are merged, sorted newest first, and capped at 5 items.
 
-Added the client-side job details research trigger:
+Updated `components/dashboard/RecentActivity.tsx` so it accepts `activities` props instead of mock data and renders a minimal empty state when there is no activity.
 
-- `components/job-details/ResearchCompanyButton.tsx`
-- Updated `components/job-details/CompanyResearch.tsx`
-- Updated `app/find-jobs/[id]/page.tsx`
+Updated `context/progress-tracker.md` to mark Feature 16 complete and set Feature 17 as next.
 
-Added shared research API/dossier types to `types/jobs.ts`.
-
-Declared Feature 13 dependencies in `package.json` and `package-lock.json`:
-
-- `@browserbasehq/sdk`
-- `@browserbasehq/stagehand`
-- `zod`
-
-Updated `context/progress-tracker.md` to mark Feature 13 complete and `context/ui-registry.md` with the research button pattern.
+Updated `context/ui-registry.md` to document the real-data activity timeline behavior and empty state.
 
 ## Decisions made
 
-- Company research is Gemini-only. No direct `openai` dependency was added.
-- Final dossier synthesis uses `gemini-2.5-flash-lite` through the existing `@google/generative-ai` package.
-- Stagehand is configured with `google/gemini-2.5-flash-lite`, `GEMINI_KEY`, and `disableAPI: true` so extraction uses the configured Gemini path rather than a hosted Stagehand/OpenAI path.
-- Browserbase + Stagehand research is best effort. Browser failures, empty homepage content, and skipped sub-pages are logged but do not stop fallback synthesis.
-- Company research does not create an `agent_run`; `agent_logs` rows use `run_id: null` and `job_id` for this workflow.
-- A saved fallback dossier still fires `company_researched`.
+- Recent activity remains server-rendered in the `/dashboard` Server Component.
+- Job search activity uses completed `agent_runs.completed_at`.
+- Company research activity uses the existing success `agent_logs.created_at` for `Saved company research%` logs when present, with `jobs.found_at` as a fallback because `jobs` has no dedicated `researched_at` column.
+- Search activity dots use `bg-info`; company research dots use `bg-success`.
+- Analytics charts remain mock SVGs until Feature 17.
 
 ## Problems solved
 
-- Confirmed installed Stagehand 3.5 supports Gemini/provider-model configuration via its `model` option and AI SDK provider support.
-- Avoided adding a direct OpenAI dependency despite Stagehand having transitive OpenAI internals.
-- Fixed a TypeScript narrowing issue in sub-page URL selection by using an explicit loop instead of a predicate over nullable URLs.
-- The in-app browser plugin still reports `Browser is not available: iab`, so visual browser verification remains unavailable through that surface.
-- The production build still needs approved network access for `next/font/google` to fetch Inter; rerunning with approved network access passes.
+- The existing schema did not have a research timestamp on `jobs`; using `agent_logs.created_at` avoids showing misleading research times in normal successful research flows.
+- The sandbox still cannot bind the local Next.js dev server to `127.0.0.1:3000` without approval. User manually verified Feature 16 instead.
 
 ## Current state
 
@@ -53,33 +38,29 @@ Checks passed:
 - `npx tsc --noEmit`
 - `npm run lint`
 - `git diff --check`
-- `npm run build` with approved network access
-- API smoke checks on local dev server:
-  - invalid research body returns `400`
-  - unauthenticated valid research request returns `401`
-  - unauthenticated `/find-jobs/[id]` route returns `307` to `/login`
-- `npm ls openai --depth=0` shows no direct app dependency.
+- `npm run build`
+- Manual verification by the user
 
-Current modified/untracked work includes Feature 12 and Feature 13 files:
+Current modified/untracked work:
 
-- `app/find-jobs/[id]/page.tsx`
-- `components/job-details/`
-- `agent/research.ts`
-- `app/api/agent/research/`
-- `lib/browserbase.ts`
-- `lib/stagehand.ts`
-- `types/jobs.ts`
-- `package.json`
-- `package-lock.json`
+- `app/dashboard/page.tsx`
+- `components/dashboard/StatsBar.tsx`
+- `components/dashboard/RecentActivity.tsx`
+- `components/dashboard/AnalyticsCharts.tsx`
 - `context/progress-tracker.md`
 - `context/ui-registry.md`
 - `memory.md`
 
 ## Next session starts with
 
-Start Feature 14: Dashboard Page — Full UI. Read the required context files first, then build the dashboard UI with mock data using the existing authenticated app layout and design registry patterns.
+Start Feature 17: Analytics Charts — PostHog Data. Wire the dashboard chart surfaces to real PostHog data for the current user:
+
+- Jobs Found Over Time from `job_found` events over the last 30 days
+- Match Score Distribution from `job_found.matchScore`
+- Company Research Activity from `company_researched` events over the last 7 days
 
 ## Open questions
 
-- Authenticated company research end-to-end verification still needs a signed-in browser session with a saved complete profile and saved job.
-- In-app Browser visual verification still depends on the `iab` browser surface becoming available.
+- Feature 17 may need current PostHog query/API documentation before implementation.
+- Feature 17 may require adding Recharts only if still desired by the build plan; check approved dependencies and project rules before installing anything.
+- Authenticated data verification still needs a signed-in test user with searches, saved jobs, company research, and PostHog events.
