@@ -171,7 +171,7 @@ Last updated: 2026-06-08
 ### Auth Card
 
 Files: `app/(auth)/login/page.tsx`, `components/auth/OAuthButtons.tsx`
-Last updated: 2026-06-09
+Last updated: 2026-06-10
 
 | Property         | Class |
 | ---------------- | ----- |
@@ -204,3 +204,136 @@ Last updated: 2026-06-09
 | Error text       | `text-error text-sm` |
 
 **Pattern notes:** Sign-out is a quiet secondary action. It resets the PostHog browser identity only after the server confirms auth cookies were cleared.
+
+### Authenticated App Navbar
+
+File: `components/layout/AppNavbar.tsx`
+Last updated: 2026-06-09
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` |
+| Border           | `border-b border-border` |
+| Border radius    | none |
+| Text — primary   | Active `text-accent text-xs sm:text-sm font-medium` |
+| Text — secondary | Inactive `text-text-secondary text-xs sm:text-sm font-medium` |
+| Spacing          | `h-16 px-5 sm:px-8 lg:px-12` |
+| Hover state      | `hover:text-accent` |
+| Shadow           | none |
+| Accent usage     | Active item underline `after:bg-accent` |
+
+**Pattern notes:** The root layout shows this compact 64px navbar on every protected product route. Labels collapse below `sm`, while the current route remains visible through accent color and a bottom rule.
+
+### Profile Attention Banner
+
+File: `components/profile/ProfileCompletionBanner.tsx`
+Last updated: 2026-06-09
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` |
+| Border           | `border border-error-border` |
+| Border radius    | `rounded-xl` |
+| Text — primary   | `text-text-primary text-lg font-semibold` |
+| Text — secondary | `text-text-secondary text-sm leading-6` |
+| Spacing          | `p-6 sm:p-8`, content `gap-6` |
+| Hover state      | none |
+| Shadow           | `shadow-sm` |
+| Accent usage     | Error ring and missing-field tags use error tokens |
+
+**Pattern notes:** Profile completion uses a token-colored SVG ring and real calculated percentage. Incomplete state uses error tokens; complete state uses success tokens. The ring stacks below the message on narrow screens.
+
+### Resume Upload Panel
+
+File: `components/profile/ResumePanel.tsx`
+Last updated: 2026-06-10
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | Card `bg-surface`, drop zone `bg-surface-secondary` |
+| Border           | Card `border border-border`, drop zone `border-dashed border-border-muted` |
+| Border radius    | Card and drop zone `rounded-xl`, controls `rounded-md` |
+| Text — primary   | `text-text-primary`, heading `text-lg font-semibold` |
+| Text — secondary | `text-text-secondary text-sm` |
+| Spacing          | Card `p-6 sm:p-8`, drop zone `px-6 py-10` |
+| Hover state      | Secondary `hover:border-accent`, primary `hover:bg-accent-dark` |
+| Shadow           | Card and upload icon `shadow-sm` |
+| Accent usage     | Upload icon `text-accent`, generate action `bg-accent` |
+
+**Pattern notes:** File upload areas use a spacious dashed drop zone with one centered icon and a quiet secondary picker. Selecting or dropping a file uploads immediately and shows pending/success/error feedback. Saved private files expose a quiet accent preview link and bordered download action. Extract from Resume uses a secondary bordered button (same style as Download) with a sparkles icon and appears only when a resume is uploaded. Extraction and generation feedback use the same token-colored alert pattern. Generation uses the standard accent button, switches its label to `Generating...`, and applies the shared disabled opacity/cursor state while active.
+
+### Profile Form
+
+Files: `components/profile/ProfileForm.tsx`, `components/profile/ProfileField.tsx`, `components/profile/ProfileSelect.tsx`
+Last updated: 2026-06-09
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | Card and controls `bg-surface`, role panel `bg-surface-secondary` |
+| Border           | Card and controls `border border-border` |
+| Border radius    | Card and role panel `rounded-xl`, controls `rounded-md` |
+| Text — primary   | Headings `text-text-primary font-semibold`, fields `text-text-primary text-sm` |
+| Text — secondary | Labels `text-text-secondary text-xs font-semibold uppercase tracking-wide` |
+| Spacing          | Card `p-6 sm:p-8`, sections `py-8`, field grid `gap-5` |
+| Hover state      | Actions use `hover:bg-accent-dark` or `hover:text-accent-dark` |
+| Shadow           | Card `shadow-sm` |
+| Accent usage     | Focus `focus:border-accent focus:ring-accent`, save action `bg-accent` |
+
+**Pattern notes:** Profile forms use two columns from `md` upward and a single column below. Sections are separated by token borders; inputs share a 44px height, uppercase labels, and a one-pixel accent focus ring. Tags use compact tertiary pills, work roles use nested secondary surfaces, and save feedback uses token-colored compact alerts. Regional examples may change without altering these visual patterns.
+
+### Job Search Controls
+
+File: `components/find-jobs/SearchControls.tsx`
+Last updated: 2026-06-10
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface`, success `bg-success-lightest`, error `bg-accent-muted` |
+| Border           | Card and controls `border border-border`, success `border-success-light`, error `border-error-border` |
+| Border radius    | Card `rounded-xl`, controls and alert `rounded-md` |
+| Text — primary   | Inputs `text-text-primary text-base`, labels `text-text-dark text-xs font-semibold uppercase` |
+| Text — secondary | Placeholders `text-text-muted` |
+| Spacing          | Card `p-6 sm:p-8`, control grid `gap-5`, controls `min-h-14 px-4` |
+| Hover state      | Primary action `hover:bg-accent-dark`; active search uses disabled opacity and cursor |
+| Shadow           | Card, inputs, and action `shadow-sm` |
+| Accent usage     | Primary search action `bg-accent`, focus `border-accent ring-accent` |
+
+**Pattern notes:** Operational search cards use large 56px controls and stack below `lg`. Feature 10 makes the form interactive: Enter and the primary action submit, all controls disable during a search, and the action changes to `Finding Jobs...`. Success and error feedback appear only after submission and use the shared semantic alert tokens.
+
+### Jobs Filter Bar
+
+File: `components/find-jobs/JobFilters.tsx`
+Last updated: 2026-06-10
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | `bg-surface` |
+| Border           | Container and selects `border-border` |
+| Border radius    | Container `rounded-xl`, selects `rounded-md` |
+| Text — primary   | Selects `text-text-primary text-sm font-medium` |
+| Text — secondary | Search and placeholder `text-text-muted` |
+| Spacing          | Container `p-4 gap-4`, selects `min-h-11 px-4` |
+| Hover state      | Selects `hover:border-accent` |
+| Shadow           | Container and selects `shadow-sm` |
+| Accent usage     | Focus `border-accent ring-accent` |
+
+**Pattern notes:** Filter bars remain one quiet horizontal surface on desktop and split into stacked search plus a two-control grid on smaller screens.
+
+### Jobs Table
+
+Files: `components/find-jobs/JobsTable.tsx`, `components/find-jobs/JobsPagination.tsx`
+Last updated: 2026-06-10
+
+| Property         | Class |
+| ---------------- | ----- |
+| Background       | Table `bg-surface`, header/icon `bg-surface-secondary` |
+| Border           | Container and row separators `border-border` |
+| Border radius    | Container `rounded-xl`, icons and pagination `rounded-md` |
+| Text — primary   | Company `text-text-primary text-base font-semibold`, role/data `text-text-dark text-base` |
+| Text — secondary | Headers `text-text-secondary text-xs uppercase`, dates/copy `text-text-secondary text-sm` |
+| Spacing          | Cells `px-7 py-5`, pagination `px-5 sm:px-7 py-5` |
+| Hover state      | Rows `hover:bg-surface-secondary`, links/buttons `hover:text-accent` or `hover:border-accent` |
+| Shadow           | Container and pagination controls `shadow-sm` |
+| Accent usage     | Active page `bg-accent-muted text-accent`; score fills use semantic success/info/warning tokens |
+
+**Pattern notes:** Desktop job results use a dense five-column table with 6px score bars. The table keeps a 1040px minimum width and scrolls inside its card on narrow screens, preventing page-level overflow while preserving column readability.

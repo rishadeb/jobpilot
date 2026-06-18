@@ -82,21 +82,21 @@ lives in `proxy.ts`, where `updateSession` refreshes auth before pages render.
 ```typescript
 // Read
 const { data, error } = await insforge
-  .from("jobs")
+  .database.from("jobs")
   .select("*")
   .eq("user_id", user.id)
   .order("found_at", { ascending: false });
 
 // Insert
 const { data, error } = await insforge
-  .from("jobs")
+  .database.from("jobs")
   .insert({ user_id: user.id, title, company, match_score })
   .select()
   .single();
 
 // Update
 const { error } = await insforge
-  .from("jobs")
+  .database.from("jobs")
   .update({ company_research: dossier })
   .eq("id", jobId)
   .eq("user_id", user.id); // always scope to user
@@ -116,17 +116,10 @@ const { error } = await insforge
 // Upload file
 const { data, error } = await insforge.storage
   .from("resumes")
-  .upload(`${userId}/resume.pdf`, fileBuffer, {
-    contentType: "application/pdf",
-    upsert: true, // overwrites existing file
-  });
+  .upload(`${userId}/resume.pdf`, pdfFileOrBlob);
 
-// Get public URL
-const { data } = insforge.storage
-  .from("resumes")
-  .getPublicUrl(`${userId}/resume.pdf`);
-
-const url = data.publicUrl;
+// Always persist the returned values. Duplicate keys may be auto-renamed.
+const { key, url } = data;
 ```
 
 **Storage paths:**
@@ -135,8 +128,10 @@ const url = data.publicUrl;
 
 **Rules:**
 
-- Always use `upsert: true` for base resume uploads — overwrites existing file
-- Always save the public URL back to the DB after upload
+- `upload()` accepts a `File` or `Blob`; it does not accept an upsert options object
+- Duplicate keys may be auto-renamed, so always save both the returned `key` and `url`
+- To replace the single active resume safely, upload and persist the new returned key first, then remove the previous key
+- Private resume previews must download by saved key on the server and stream the Blob through an authenticated route
 - Never write files to disk — always upload buffer directly to storage
 
 ---
@@ -234,8 +229,37 @@ const jobRecord = {
 - Never pass `where` if location is empty — omit the parameter entirely
 - `source` is always `'search'` for Adzuna jobs — never any other value
 - `salary_is_predicted: "1"` means Adzuna estimated the salary — this is normal
-- Adzuna description is a snippet — GPT-4o scores from it, not a full description
+- Adzuna description is a snippet — Gemini 2.5 Flash-Lite scores from it, not a full description
 - Default country to `'us'` — support `gb`, `au`, `ca` as alternatives
+- Country detection is deterministic from explicit country names/codes and well-known locations; ambiguous values such as `Remote` default to `us`
+- Search runs request at most 10 jobs and score at most two new listings concurrently
+- Existing user jobs with the same `source_url` are skipped before scoring
+
+---
+
+## Gemini Job Matching
+
+**Library:** `@google/generative-ai`
+
+```typescript
+const model = genAI.getGenerativeModel({
+  model: "gemini-2.5-flash-lite",
+  generationConfig: {
+    responseMimeType: "application/json",
+    responseSchema: matchResponseSchema,
+    temperature: 0.2,
+    maxOutputTokens: 500,
+  },
+});
+```
+
+**Rules:**
+
+- Use the server-only `GEMINI_KEY`; never expose it to the browser
+- Use the stable `gemini-2.5-flash-lite` model for job matching
+- Validate parsed output before persistence: integer score from 0-100, non-empty reason, and string arrays for matched and missing skills
+- `MATCH_THRESHOLD` comes from `lib/utils.ts`; never hardcode the strong-match threshold
+- A failed match response skips only that listing and creates an `agent_logs` error entry
 
 ---
 
@@ -476,7 +500,7 @@ const response = await openai.chat.completions.create({
 - If browser research returns empty — still run synthesis with job + profile only
 - yourEdge, gapsToAddress, and smartQuestions are the most valuable fields — never skip them
 
-## OpenAI GPT-4o
+## OpenAI GPT-4o — Company Research
 
 **Check first:** Check AGENTS.md for an installed OpenAI skill. The skill will have the latest API patterns and model capabilities.
 
@@ -494,7 +518,7 @@ const response = await openai.chat.completions.create({
   messages: [
     {
       role: "system",
-      content: "You are a job matching assistant. Return only valid JSON.",
+      content: "You are a company research assistant. Return only valid JSON.",
     },
     {
       role: "user",
@@ -508,12 +532,11 @@ const result = JSON.parse(response.choices[0].message.content!);
 
 **Temperature settings:**
 
-- `0.3` — matching, scoring, extraction, research synthesis — deterministic results
+- `0.3` — research extraction and synthesis — deterministic results
 - `0.7` — resume generation — natural variation
 
 **Max tokens:**
 
-- Job matching + scoring: `300`
 - Company research synthesis: `800`
 - Resume generation: `1000`
 - Profile extraction from resume: `800`
@@ -610,10 +633,7 @@ const buffer = await renderToBuffer(<ResumePDF profile={profile} />)
 // Upload directly to InsForge Storage
 await insforge.storage
   .from('resumes')
-  .upload(`${userId}/resume.pdf`, buffer, {
-    contentType: 'application/pdf',
-    upsert: true
-  })
+  .upload(`${userId}/generated-resume-${crypto.randomUUID()}.pdf`, file)
 ```
 
 **Supported CSS properties:**
@@ -626,7 +646,8 @@ Only use these — others are silently ignored:
 - Always use `renderToBuffer` — not `renderToStream` or `PDFDownloadLink`
 - PDF generation only in `app/api/resume/` routes
 - Generated buffer uploaded directly to InsForge Storage — never written to disk
-- Always save public URL to DB after upload
+- Upload under a fresh key because duplicate keys are auto-renamed
+- Save both the returned key and URL to DB before removing the previous object
 
 ---
 

@@ -106,8 +106,8 @@ Wire profile form to InsForge DB.
 **Logic:**
 
 - Server Action in actions/profile.ts saves all form fields to profiles table
-- Resume PDF uploaded to InsForge Storage at resumes/{user_id}/resume.pdf with upsert: true
-- resume_pdf_url saved to profiles table after upload
+- Resume PDF uploaded to InsForge Storage under a fresh user-owned key
+- Returned `resume_pdf_key` and `resume_pdf_url` saved to profiles table before the previous object is removed
 - is_complete set to true when all required fields are filled
 - Completion percentage and missing fields calculated and saved
 - Form pre-fills with existing data on return visits
@@ -117,7 +117,7 @@ Wire profile form to InsForge DB.
 
 ### 07 AI Profile Extraction from Resume
 
-Extract from Resume button — GPT-4o reads uploaded PDF and auto-fills profile form fields.
+Extract from Resume button — Gemini 3.5 Flash reads uploaded PDF text and auto-fills profile form fields.
 
 **UI:**
 
@@ -130,7 +130,7 @@ Extract from Resume button — GPT-4o reads uploaded PDF and auto-fills profile 
 
 - pdf-parse extracts raw text from uploaded PDF buffer
 - If extracted text is empty or too short — return error: "Could not extract text from this PDF. Please try a different file."
-- GPT-4o reads extracted text and returns structured JSON matching all profile field names
+- Gemini 3.5 Flash reads extracted text and returns structured JSON matching all profile field names
 - Form fields populated with extracted data
 - User saves manually after reviewing
 
@@ -138,19 +138,20 @@ Extract from Resume button — GPT-4o reads uploaded PDF and auto-fills profile 
 
 ### 08 Resume PDF Generation from Profile
 
-Generate a clean professional PDF resume from current profile data using GPT-4o.
+Generate a clean professional PDF resume from current profile data using Gemini 3.5 flash.
 
 **Logic:**
 
 - POST /api/resume/generate
 - Reads current profile data from profiles table
-- GPT-4o generates professional resume content:
+- Gemini 3.5 Flash generates constrained professional resume content:
   - Professional summary paragraph
   - Polished work experience bullet points
   - Clean professional language throughout
-- @react-pdf/renderer renders GPT-4o output into clean single-page PDF using renderToBuffer()
-- Buffer uploaded to InsForge Storage at resumes/{user_id}/resume.pdf with upsert: true
-- resume_pdf_url updated in profiles table
+- @react-pdf/renderer combines deterministic profile facts with Gemini output into a branded single-page PDF using renderToBuffer()
+- The route retries once with a compact preset if the first PDF exceeds one page
+- Buffer uploaded to InsForge Storage under a fresh `{user_id}/generated-resume-*.pdf` key
+- `resume_pdf_key` and `resume_pdf_url` updated before the previous object is removed
 
 ---
 
@@ -187,7 +188,7 @@ Agent calls Adzuna API to find jobs matching user's search criteria, scores them
   - Detect country from location input — default to 'us'
 - For each job returned:
   - Extract title, company, location, salary, description snippet, redirect_url
-  - GPT-4o scores job against user profile:
+  - Gemini 2.5 Flash-Lite scores job against user profile:
     - matchScore — integer 0-100
     - matchReason — one paragraph explanation
     - matchedSkills — skills user has that job requires
@@ -197,7 +198,9 @@ Agent calls Adzuna API to find jobs matching user's search criteria, scores them
     - run_id from agent_runs record
     - All structured fields saved
 - Create agent_run record in DB
-- After all jobs saved — update agent_run with total count, return success message to frontend
+- Score at most two jobs concurrently; per-job failures are logged and do not stop the remaining jobs
+- Skip listings whose Adzuna redirect URL is already saved for the current user
+- After processing — finalize the agent_run with actual saved count and return discovered, saved, duplicate, failed, and strong-match counts
 
 **PostHog events:** `job_search_started`, `job_found`
 

@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { unstable_rethrow } from "next/navigation";
 
 import { PostHogIdentity } from "@/components/analytics/PostHogIdentity";
+import { AppNavbar } from "@/components/layout/AppNavbar";
 import { createInsforgeServer } from "@/lib/insforge-server";
 
 import "./globals.css";
@@ -44,6 +45,7 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <PostHogIdentity userId={userId} />
+        <AppNavbar />
         {children}
       </body>
     </html>

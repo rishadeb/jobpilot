@@ -1,47 +1,49 @@
-# Memory — Feature 04 Database Schema
+# Memory — Feature 10 Adzuna Job Discovery
 
-Last updated: 2026-06-09 21:46 SAST
+Last updated: 2026-06-10 23:45 SAST
 
 ## What was built
 
-- Completed Feature 04 in the connected InsForge backend.
-- Created `profiles`, `agent_runs`, `jobs`, and `agent_logs` with defaults, checks, ownership-aware foreign keys, query indexes, and an automatic `profiles.updated_at` trigger.
-- Enabled RLS on all four tables with authenticated-user CRUD policies based on `auth.uid()`.
-- Created the private `resumes` storage bucket.
-- Added the reproducible migration at `database/migrations/001_feature_04_schema.sql`.
-- Added `profiles.resume_pdf_key` to preserve the InsForge object key needed for private download/delete operations.
-- Updated `context/architecture.md`, `context/progress-tracker.md`, and `context/ui-registry.md`.
+- Completed Feature 10 with authenticated `POST /api/agent/find`, a typed Adzuna client, Gemini job matcher, and resilient discovery orchestration.
+- Added `agent/adzuna.ts`, `agent/matcher.ts`, `lib/adzuna.ts`, `lib/utils.ts`, `types/jobs.ts`, and `app/api/agent/find/route.ts`.
+- Wired `components/find-jobs/SearchControls.tsx` to submit real searches with validation, loading, success, and error states while leaving the mock jobs table in place for Feature 11.
+- Added run creation/finalization, user-scoped duplicate prevention, two-at-a-time scoring, per-listing failure logs, job persistence, and `job_search_started` / `job_found` PostHog capture.
+- Updated the architecture, build plan, code standards, library guidance, UI registry, project overview, and progress tracker.
 
 ## Decisions made
 
-- The schema follows `architecture.md`; out-of-scope resume-tailoring fields were not added.
-- `profiles.id` is the InsForge auth user ID, and deleting a profile cascades through all owned records.
-- Jobs survive deletion of an agent run by setting only `jobs.run_id` to null.
-- Composite foreign keys enforce that runs, jobs, and logs belong to the same user, independently of RLS.
-- Stable enum-like values and numeric ranges are enforced with database checks.
-- Storage remains managed by InsForge's private-bucket authentication rather than adding RLS to internal `storage.objects`; application code must use `{user_id}/...` keys.
+- Job matching uses the existing `@google/generative-ai` dependency with `gemini-2.5-flash-lite` and `GEMINI_KEY`; GPT-4o remains reserved for the later company-research feature.
+- Country routing supports only `us`, `gb`, `ca`, and `au`. Explicit location signals select a market; ambiguous or empty locations such as `Remote` default to `us`.
+- Discovery requires `profiles.is_complete = true` and uses only persisted profile data.
+- Runs are best effort: individual scoring or insert failures do not stop remaining listings. A legitimate zero-result or all-duplicate run completes successfully; a run with processable jobs but zero saves fails.
+- Duplicate prevention is application-level by user and Adzuna `source_url`; no schema migration was added.
+- `MATCH_THRESHOLD` remains the single shared constant in `lib/utils.ts` at 70.
 
 ## Problems solved
 
-- InsForge's raw SQL MCP rejects explicit transaction-control statements, so the checked-in migration intentionally omits `BEGIN` and `COMMIT`.
-- Verified that the backend uses `auth.uid()`, an `authenticated` role subject to RLS, and a trusted `project_admin` role that bypasses RLS.
-- Integrity probes confirmed that cross-user run/job relationships and match scores outside 0-100 are rejected. All probe data was removed.
-- The sandboxed build could not fetch Inter from Google Fonts; rerunning with approved network access passed.
+- Adzuna response data is narrowed from `unknown` before use, and search requests always include `category=it-jobs`, request 10 results, and omit `where` when empty.
+- Gemini structured output is constrained with the installed SDK response schema and validated again before persistence.
+- Agent log writes are best effort so a logging failure cannot abort job processing.
+- Repeated source URLs within the same Adzuna response are deduplicated as well as previously saved jobs.
+- Profile database failures now return a backend error instead of being misreported as profile incompleteness.
 
 ## Current state
 
-- Features 01 Homepage, 02 Auth, 03 PostHog Initialization, and 04 Database Schema are complete.
-- The connected backend has all four tables, 16 CRUD RLS policies, the planned indexes and constraints, and a private `resumes` bucket.
-- Backend tables are empty; no test fixtures remain.
-- ESLint, strict TypeScript, `git diff --check`, and the Next.js production build pass.
-- The worktree remains intentionally dirty with earlier homepage/auth/PostHog work. Do not revert unrelated changes.
+- Features 01 through 10 are complete; Feature 11 Filter + Sort + Pagination is next.
+- Feature 10 passes ESLint, strict TypeScript, `git diff --check`, production build, helper behavior checks, and unauthenticated/invalid-request API checks.
+- A live Adzuna request succeeds with the configured credentials and returns an `it-jobs` listing in the expected shape.
+- Live Gemini scoring is blocked because Google rejects the configured `GEMINI_KEY` as invalid. Replace it before authenticated end-to-end discovery can succeed.
+- Connected browser automation was unavailable, so Feature 10 loading/success/error visual interaction states remain unverified.
+- The jobs table, filters, and pagination still use Feature 09 mock data by design.
+- The worktree intentionally contains uncommitted Features 05 through 10. Do not revert unrelated existing changes.
 
 ## Next session starts with
 
-Run `/remember restore`, confirm this state, then run `/architect` for Feature 05 Profile Page — Full UI. Build the complete profile page with mock data only, following the supplied profile design and existing UI registry.
+Replace or verify `GEMINI_KEY`, then run one authenticated search with a complete saved profile to confirm Gemini scoring, InsForge job/run/log persistence, duplicate handling, and PostHog events. After that, run `/architect` for Feature 11 and replace the mock jobs list with user-scoped InsForge filtering, sorting, text search, and 20-row pagination.
 
 ## Open questions
 
-- Token-level two-user RLS isolation still needs an authenticated integration test because the InsForge admin SQL endpoint blocks role/JWT impersonation.
-- A test account is still needed for complete OAuth consent, PostHog authenticated identity, and logout-reset browser verification.
-- `AGENTS.md` requires Tailwind 3.4 while the installed project and UI context use Tailwind 4; resolve this conflict before implementing Feature 05 UI.
+- Obtain a valid Gemini API key and complete authenticated end-to-end Feature 10 verification.
+- Decide whether Feature 11 should refresh the server-rendered job list immediately after a successful client search or navigate/reload to a canonical query-string state.
+- Authenticated resume extraction/generation and token-level two-user RLS isolation remain unverified.
+- `npm install` previously reported two moderate dependency vulnerabilities; no audit fix was applied.

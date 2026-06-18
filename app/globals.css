@@ -58,6 +58,9 @@
 
   /* Error */
   --color-error: #ef4444;
+  --color-error-dark: #dc2626;
+  --color-error-light: #fef2f2;
+  --color-error-border: #fecaca;
   --color-error-foreground: #ffffff;
 
   /* LinkedIn brand */
