@@ -398,18 +398,18 @@ Last updated: 2026-06-18
 ### Dashboard Analytics Charts
 
 File: `components/dashboard/AnalyticsCharts.tsx`
-Last updated: 2026-06-18
+Last updated: 2026-06-19
 
 | Property         | Class |
 | ---------------- | ----- |
-| Background       | Chart cards `bg-surface` |
-| Border           | Cards `border border-border`, grid lines `stroke-border` |
-| Border radius    | Cards `rounded-xl`, bars `rx=5` |
+| Background       | Chart cards `bg-surface`, empty state `bg-surface-secondary` |
+| Border           | Cards and empty states `border border-border` |
+| Border radius    | Cards `rounded-xl`, empty state `rounded-md`, bars `radius={[5, 5, 0, 0]}` |
 | Text — primary   | Titles `text-text-primary text-lg font-semibold` |
-| Text — secondary | Axis labels `text-text-muted text-xs` |
-| Spacing          | Cards `p-6 sm:p-7`, chart offset `mt-8` / `mt-10`, layout `gap-6` |
+| Text — secondary | Empty state `text-text-muted text-sm font-medium`, Recharts axis ticks use `--color-text-muted` |
+| Spacing          | Cards `p-6 sm:p-7`, chart frame `mt-8 h-80 w-full`, layout `gap-6` |
 | Hover state      | none |
 | Shadow           | `shadow-sm` |
-| Accent usage     | Company bars `fill-info`, jobs line `stroke-accent`, match bars `fill-success` |
+| Accent usage     | Company bars `--color-info`, jobs line/fill `--color-accent`, match bars `--color-success` |
 
-**Pattern notes:** Feature 14 charts are dependency-free mock SVGs that match the dashboard reference and preserve the later PostHog wiring surface. The desktop analytics layout uses a six-column grid: recent activity and company research split the first row evenly, while jobs over time spans two thirds and match distribution spans one third.
+**Pattern notes:** Feature 17 replaces the mock SVG chart bodies with Recharts while preserving the same dashboard card shell and six-column layout. Recent activity and company research split the first row evenly, while jobs over time spans two thirds and match distribution spans one third. Chart data is pre-aggregated server-side from InsForge DB rows and passed into this Client Component as serializable series. Empty datasets stay inside the same chart card and use the quiet secondary surface rather than replacing the section.

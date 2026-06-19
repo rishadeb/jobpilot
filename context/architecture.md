@@ -10,7 +10,7 @@
 | AI browser control             | Stagehand                | Company page interaction and content extraction  |
 | Job Discovery                  | Adzuna API               | Job search and discovery                         |
 | AI models                      | Gemini 3.5 Flash + Gemini 2.5 Flash-Lite + OpenAI GPT-4o | Profile extraction/resume generation + matching + research |
-| Analytics                      | PostHog                  | Event tracking and dashboard charts              |
+| Analytics                      | PostHog + InsForge DB    | Event tracking + dashboard chart data            |
 | PDF generation                 | @react-pdf/renderer      | Resume PDF rendering                             |
 | Styling                        | Tailwind CSS + shadcn/ui | UI components and styling                        |
 | Language                       | TypeScript strict        | Throughout                                       |

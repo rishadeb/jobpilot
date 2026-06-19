@@ -6,6 +6,7 @@ import {
   RecentActivity,
 } from "@/components/dashboard/RecentActivity";
 import { type DashboardStats, StatsBar } from "@/components/dashboard/StatsBar";
+import { buildDashboardAnalytics } from "@/lib/dashboard-analytics";
 import { createInsforgeServer } from "@/lib/insforge-server";
 
 const ACTIVITY_LIMIT = 5;
@@ -264,8 +265,7 @@ export default async function DashboardPage(): Promise<React.ReactNode> {
       .eq("user_id", user.id)
       .eq("level", "success")
       .like("message", "Saved company research%")
-      .order("created_at", { ascending: false })
-      .limit(ACTIVITY_QUERY_LIMIT);
+      .order("created_at", { ascending: false });
 
   if (jobsError) {
     console.error("[dashboard/page]", jobsError);
@@ -292,12 +292,17 @@ export default async function DashboardPage(): Promise<React.ReactNode> {
     jobsError ? [] : jobs,
     researchLogsError ? [] : researchLogs,
   );
+  const analytics = buildDashboardAnalytics(
+    jobsError ? [] : jobs,
+    researchLogsError ? [] : researchLogs,
+  );
 
   return (
     <main className="min-h-screen bg-background px-5 py-10 sm:px-8 lg:px-12">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6">
         <StatsBar stats={stats} />
         <AnalyticsCharts
+          analytics={analytics}
           recentActivity={<RecentActivity activities={activities} />}
         />
       </div>

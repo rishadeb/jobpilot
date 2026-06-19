@@ -433,15 +433,15 @@ Wire recent activity list to real InsForge DB data for current user.
 
 ---
 
-### 17 Analytics Charts — PostHog Data
+### 17 Analytics Charts — InsForge Data
 
-Wire three dashboard charts to real PostHog event data for current user.
+Wire three dashboard charts to real InsForge DB data for current user.
 
 **Logic:**
 
-- Jobs Found Over Time — query PostHog for job_found events where distinctId = current userId, last 30 days, group by day
-- Match Score Distribution — query PostHog for job_found events, extract matchScore property, group into ranges: 50-60, 60-70, 70-80, 80-90, 90-100
-- Company Research Activity — query PostHog for company_researched events where distinctId = current userId, last 7 days, group by day
+- Jobs Found Over Time — group current user's `jobs.found_at` values for the last 30 days by day
+- Match Score Distribution — group current user's `jobs.match_score` values into ranges: 50-60, 60-70, 70-80, 80-90, 90-100
+- Company Research Activity — group researched jobs by the success `agent_logs.created_at` timestamp for each job, falling back to `jobs.found_at` when no research log exists
 - All three charts rendered with recharts
 - Empty state shown for each chart when no data exists yet
 

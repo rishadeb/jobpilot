@@ -599,6 +599,47 @@ await capturePostHogServerEvent("company_researched", {
 
 ---
 
+## Recharts
+
+**Library:** `recharts`
+
+Used only for dashboard analytics charts in `components/dashboard/AnalyticsCharts.tsx`.
+The component is a Client Component because Recharts renders responsive browser
+charts. Data must be fetched and aggregated in Server Components or server
+helpers before being passed into Recharts.
+
+Dashboard chart data is derived from existing InsForge DB rows:
+
+- Jobs Found Over Time — `jobs.found_at`, last 30 days
+- Match Score Distribution — `jobs.match_score`
+- Company Research Activity — researched jobs grouped by the success `agent_logs.created_at` timestamp, with `jobs.found_at` as fallback because `jobs` has no dedicated `researched_at` column
+
+### Dashboard Chart Pattern
+
+```tsx
+<ResponsiveContainer height="100%" width="100%">
+  <BarChart data={data}>
+    <CartesianGrid
+      stroke="var(--color-border)"
+      strokeDasharray="4 4"
+      vertical={false}
+    />
+    <XAxis dataKey="label" tick={{ fill: "var(--color-text-muted)", fontSize: 12 }} />
+    <Bar dataKey="value" fill="var(--color-success)" radius={[5, 5, 0, 0]} />
+  </BarChart>
+</ResponsiveContainer>
+```
+
+**Rules:**
+
+- Use Recharts only in Client Components
+- Pass already-shaped serializable data from the server; never fetch analytics from the chart component
+- Use CSS variable tokens for strokes, fills, and axis text — never hardcoded colors
+- Keep chart cards on the existing dashboard card pattern: `bg-surface`, `border border-border`, `rounded-xl`, `shadow-sm`
+- Render an in-card empty state when every point has `value === 0`
+
+---
+
 ## @react-pdf/renderer
 
 **Check first:** Check AGENTS.md for an installed react-pdf skill. PDF generation APIs can differ from general training knowledge.

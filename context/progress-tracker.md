@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 5 — Dashboard
-**Last completed:** 16 Recent Activity — Real Data
-**Next:** 17 Analytics Charts — PostHog Data
+**Last completed:** 17 Analytics Charts — InsForge Data
+**Next:** All planned features complete
 
 ---
 
@@ -44,7 +44,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 14 Dashboard Page — Full UI
 - [x] 15 Stats Bar — Real Data
 - [x] 16 Recent Activity — Real Data
-- [ ] 17 Analytics Charts — PostHog Data
+- [x] 17 Analytics Charts — InsForge Data
 
 ---
 
@@ -78,9 +78,11 @@ Update this file after every completed feature. Any AI agent reading this should
 - Company research is best effort: Browserbase + Stagehand gathers employer-site context when possible, then Gemini 2.5 Flash-Lite always synthesizes from the saved job, saved profile, and any browser research that was collected.
 - Company research does not create an `agent_run`; research failures and skipped pages are logged to `agent_logs` with `run_id` null and `job_id` populated.
 - Feature 14 follows `context/designs/dashboard.png` as the visual source of truth and uses mock data only. The fourth stat card is "Jobs This Week" to match the reference and Feature 15 real-data plan.
-- Dashboard charts in Feature 14 are dependency-free SVG mock visuals; Recharts/PostHog wiring is deferred to Feature 17.
+- Dashboard charts in Feature 14 are dependency-free SVG mock visuals; Recharts and real DB wiring are deferred to Feature 17.
 - Feature 15 keeps dashboard stats server-rendered on `/dashboard`. The page authenticates with InsForge, queries only the current user's `jobs`, and derives total jobs, average match score, researched companies, and jobs found in the last 7 days before passing display values into `StatsBar`.
 - Feature 16 keeps recent activity server-rendered on `/dashboard`. Completed `agent_runs` become "Found X jobs for [role]" entries, researched jobs become "Researched [company]" entries, and company research timestamps use the existing success `agent_logs.created_at` when present with `jobs.found_at` as a fallback because `jobs` has no dedicated `researched_at` column.
+- Feature 17 uses Recharts for dashboard analytics while keeping the existing dashboard card layout. The Recharts component is client-side only, and `/dashboard` passes in server-aggregated, serializable chart series.
+- Feature 17 derives dashboard chart data from existing InsForge DB rows rather than querying PostHog at runtime. Jobs found over time uses `jobs.found_at`, match distribution uses `jobs.match_score`, and company research activity uses success `agent_logs.created_at` timestamps with `jobs.found_at` fallback.
 
 ---
 
@@ -138,3 +140,6 @@ Update this file after every completed feature. Any AI agent reading this should
 - Feature 15 passed strict TypeScript, ESLint, `git diff --check`, production build with approved network access, and an unauthenticated `/dashboard` route smoke check returning `307` to `/login`.
 - Feature 16 replaces mock recent activity entries with real user-scoped InsForge data. Analytics charts remain mocked until Feature 17.
 - Feature 16 passed strict TypeScript, ESLint, `git diff --check`, production build, and manual verification by the user.
+- Feature 17 replaces mock analytics charts with real InsForge-backed series: jobs found over 30 days, match score distribution, and company research activity over 7 days.
+- Feature 17 passed strict TypeScript, ESLint, `git diff --check`, production build, unauthenticated `/dashboard` route smoke check returning `307` to `/login`, and Playwright verification that `/login` renders the expected OAuth controls. Authenticated chart visual verification still requires a signed-in test session.
+- Feature 17 was revised to remove the PostHog Query API runtime path. Recharts remains the charting layer, while `lib/dashboard-analytics.ts` derives all chart series from InsForge `jobs` and `agent_logs` rows already available to `/dashboard`.

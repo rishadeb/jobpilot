@@ -231,9 +231,7 @@ All PostHog events must use these exact event names. Never invent new event name
 
 These four events are the only events in this project. Do not add more without updating this list first.
 
-`job_found` powers the Jobs Found Over Time and Match Score Distribution dashboard charts.
-`company_researched` powers the Company Research Activity dashboard chart.
-Always fire these with correct properties.
+Dashboard charts are derived from persisted InsForge tables. PostHog events are still required for product analytics and must fire with correct properties.
 
 ---
 
@@ -315,6 +313,7 @@ Approved dependencies for this project:
 - `posthog-node` — PostHog server client
 - `@react-pdf/renderer` — Resume PDF generation
 - `pdf-parse` — Extract text from uploaded PDF
+- `recharts` — Dashboard analytics charts
 - `zod` — Schema validation
 - `lucide-react` — Icons
 - `tailwindcss` — Styling
